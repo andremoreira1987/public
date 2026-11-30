@@ -239,9 +239,9 @@ export default function Perfil() {
         {plano === "free" && (
           <Link
             href="/planos"
-            className="mt-4 text-xs font-bold text-[#F6B40E] hover:underline flex items-center gap-1"
+            className="mt-5 text-base font-extrabold text-green-400 hover:text-green-300 hover:underline flex items-center gap-2 bg-green-500/10 border border-green-500/40 px-4 py-2 rounded-full transition-colors"
           >
-            🚀 Fazer upgrade para VIP
+            ⭐ Ver plano VIP
           </Link>
         )}
       </div>
@@ -383,7 +383,7 @@ export default function Perfil() {
           🚪 Sair da conta
         </button>
       </div>
-
+  
       {/* Menu inferior fixo */}
       <nav
         className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-black border-t flex justify-around py-3 z-10"

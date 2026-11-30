@@ -1,6 +1,7 @@
 import "./globals.css";
 import { Poppins } from "next/font/google";
 import { AuthProvider } from "@/lib/AuthContext";
+import BackButtonHandler from "@/lib/BackButtonHandler";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -20,7 +21,10 @@ export default function RootLayout({
   return (
     <html lang="pt-BR">
       <body className={poppins.className}>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          <BackButtonHandler />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );
