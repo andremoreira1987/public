@@ -16,6 +16,9 @@ type Aula = {
   progresso: number; // vem da tabela "progresso", 0 se ainda não existir
 };
 
+// 👉 Troque pela URL real do vídeo de boas-vindas (YouTube ou link direto .mp4)
+const VIDEO_BOAS_VINDAS_URL = "SEU_VIDEO_AQUI";
+
 // Extrai o ID do vídeo a partir de qualquer formato de link do YouTube
 function extrairIdYoutube(url: string | null): string | null {
   if (!url) return null;
@@ -37,7 +40,11 @@ export default function Home() {
   const [aulas, setAulas] = useState<Aula[]>([]);
   const [carregandoAulas, setCarregandoAulas] = useState(true);
   const [aulaAberta, setAulaAberta] = useState<Aula | null>(null);
-  const [erroFotoPerfil, setErroFotoPerfil] = useState(false);
+
+  // Vídeo de boas-vindas: controla se o player está aberto
+  const [mostrarVideoBoasVindas, setMostrarVideoBoasVindas] = useState(false);
+  // Controla se o card/aviso ainda deve aparecer na Home
+  const [exibirCardBoasVindas, setExibirCardBoasVindas] = useState(false);
 
   useEffect(() => {
     if (!carregando && !usuario) {
@@ -45,10 +52,20 @@ export default function Home() {
     }
   }, [carregando, usuario, router]);
 
-  // Reseta o erro de foto sempre que o usuário/foto mudar
+  // Ao carregar, verifica se o usuário já assistiu ao vídeo de boas-vindas
+  // (guardado no próprio aparelho, não precisa de banco de dados)
   useEffect(() => {
-    setErroFotoPerfil(false);
-  }, [usuario?.foto_perfil]);
+    const jaAssistiu = localStorage.getItem("vixeMaria_boasVindasAssistido");
+    if (!jaAssistiu) {
+      setExibirCardBoasVindas(true);
+    }
+  }, []);
+
+  function marcarBoasVindasComoAssistido() {
+    localStorage.setItem("vixeMaria_boasVindasAssistido", "sim");
+    setMostrarVideoBoasVindas(false);
+    setExibirCardBoasVindas(false);
+  }
 
   // Busca aulas de Forró (nível iniciante) + progresso do usuário logado
   useEffect(() => {
@@ -89,27 +106,10 @@ export default function Home() {
     buscarAulas();
   }, [usuario]);
 
-  // Só usa a foto do usuário se existir e não tiver dado erro ao carregar
-  const temFotoValida = !!usuario?.foto_perfil && !erroFotoPerfil;
-  const foto = temFotoValida ? usuario!.foto_perfil! : "/perfil-padrao.png";
+  const foto = usuario?.foto_perfil || "/perfil-padrao.png";
   const nome = usuario?.nome || "Visitante";
-  const primeiroNome = nome.split(" ")[0];
   const streak = usuario?.streak ?? 0;
   const ritmos = ["Forró"]; // apenas Forró disponível
-
-  // Saudação dinâmica de acordo com o horário do usuário
-  function saudacaoPorHorario(): string {
-    const hora = new Date().getHours();
-    if (hora < 12) return "Bom dia";
-    if (hora < 18) return "Boa tarde";
-    return "Boa noite";
-  }
-
-  // Trata plural corretamente (1 dia vs 2 dias)
-  const streakLabel = `${streak} dia${streak === 1 ? "" : "s"} seguido${streak === 1 ? "" : "s"}!`;
-
-  // Próxima aula a continuar: a primeira não concluída, ou a primeira da lista
-  const proximaAula = aulas.find((a) => a.progresso < 100) || aulas[0];
 
   const getBadge = (progresso: number) => {
     if (progresso === 0) return { texto: "NOVO", cor: "#C8102E" };
@@ -135,55 +135,59 @@ export default function Home() {
     >
       {/* Topo fixo */}
       <header
-        className="bg-black h-16 px-4 fixed top-0 left-0 right-0 max-w-md mx-auto z-10 border-b-4 flex items-center justify-between gap-2"
+        className="bg-black p-3 fixed top-0 left-0 right-0 max-w-md mx-auto z-10 border-b-4 flex items-center justify-between gap-2"
         style={{ borderColor: "#C8102E" }}
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <Image
-            src="/logo.png"
-            alt="Vixe Maria"
-            width={34}
-            height={34}
-            className="rounded-full shrink-0"
-          />
-          <h1 className="text-base font-extrabold text-white tracking-wide truncate">
-            VIXE MARIA
-          </h1>
+        <div className="flex items-center gap-2">
+          <Image src="/logo.png" alt="Vixe Maria" width={40} height={40} className="rounded-full" />
+          <h1 className="text-lg font-extrabold text-white tracking-wide">VIXE MARIA</h1>
         </div>
 
         {/* Avatar do perfil - canto superior direito */}
         <Link
           href="/perfil"
-          className="relative w-9 h-9 rounded-full overflow-hidden border-2 border-[#F6B40E] shrink-0 bg-zinc-800"
+          className="relative w-9 h-9 rounded-full overflow-hidden border-2 border-[#F6B40E] shrink-0"
         >
-          <Image
-            src={foto}
-            alt="Perfil"
-            fill
-            className="object-cover"
-            onError={() => setErroFotoPerfil(true)}
-          />
+          <Image src={foto} alt="Perfil" fill className="object-cover" />
         </Link>
       </header>
 
       {/* Conteúdo */}
-      <div className="pt-20 p-4">
+      <div className="pt-24 p-4">
         {/* Saudação personalizada */}
-        <h2 className="text-lg font-extrabold text-black mb-1">
-          {saudacaoPorHorario()}, {primeiroNome}! 💃
+        <h2 className="text-xl font-extrabold text-black mb-1">
+          Bom treino, {nome}! 💪
         </h2>
-        <p className="text-sm text-black/80 font-medium mb-4">
+        <p className="text-sm text-black font-medium mb-4">
           Vamos evoluir mais um pouco no Forró hoje?
         </p>
 
-        {/* CTA principal - continuar treino */}
-        {!carregandoAulas && proximaAula && (
+        {/* Card de vídeo de boas-vindas */}
+        {exibirCardBoasVindas && (
           <button
-            onClick={() => setAulaAberta(proximaAula)}
-            className="w-full bg-black text-white font-bold text-sm rounded-xl py-3.5 mb-5 shadow-lg flex items-center justify-center gap-2 active:scale-[0.98] transition border-2 border-[#F6B40E]"
+            onClick={() => setMostrarVideoBoasVindas(true)}
+            className="w-full text-left rounded-2xl shadow-xl mb-5 overflow-hidden active:scale-[0.97] transition relative border-2 border-[#F6B40E]"
+            style={{ background: "linear-gradient(135deg, #1A1A1A 0%, #4A0E0E 100%)" }}
           >
-            <span className="text-[#F6B40E] text-lg">▶</span>
-            {proximaAula.progresso > 0 ? "Continuar treino" : "Começar treino"}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                marcarBoasVindasComoAssistido();
+              }}
+              aria-label="Fechar"
+              className="absolute top-2 right-2 z-10 text-white/70 text-lg leading-none bg-black/40 rounded-full w-6 h-6 flex items-center justify-center"
+            >
+              ✕
+            </button>
+            <div className="flex items-center gap-3 p-4">
+              <div className="bg-white/20 rounded-full p-3 backdrop-blur-sm shrink-0">
+                <span className="text-white text-2xl">▶️</span>
+              </div>
+              <div>
+                <p className="font-bold text-white text-sm">👋 Bem-vindo(a)! Veja como funciona</p>
+                <p className="text-xs text-gray-300 mt-0.5">Assista em poucos minutos e aproveite melhor o app</p>
+              </div>
+            </div>
           </button>
         )}
 
@@ -193,7 +197,7 @@ export default function Home() {
             <span className="text-3xl">🔥</span>
             <div>
               <p className="text-xs text-gray-400">Sequência de prática</p>
-              <p className="text-lg font-bold text-[#F6B40E]">{streakLabel}</p>
+              <p className="text-lg font-bold text-[#F6B40E]">{streak} dias seguidos!</p>
             </div>
           </div>
           <span className="text-xs text-gray-500">Continue assim</span>
@@ -213,7 +217,7 @@ export default function Home() {
         </div>
 
         {/* Aulas em destaque */}
-        <h2 className="text-base font-bold mb-4 text-black flex items-center gap-1.5">
+        <h2 className="text-lg font-bold mb-4 text-black flex items-center gap-1.5">
           🕺 Aulas de Forró em destaque
         </h2>
 
@@ -286,35 +290,59 @@ export default function Home() {
         })}
 
         {/* Card motivacional */}
-        {aulas.length > 0 && (() => {
-          const concluidas = aulas.filter((a) => a.progresso === 100).length;
-          const total = aulas.length;
-          const faltam = total - concluidas;
-          const percentualModulo = Math.round((concluidas / total) * 100);
-
-          return (
-            <div
-              className="rounded-xl p-4 mb-2 text-center shadow-lg"
-              style={{ background: "linear-gradient(135deg, #F6B40E 0%, #C8102E 85%)" }}
-            >
-              <p className="text-white font-bold text-sm">
-                {faltam === 0 ? "🏆 Módulo concluído!" : "🎉 Você está quase lá!"}
-              </p>
-              <p className="text-black/80 text-xs mt-1 font-medium">
-                {faltam === 0
-                  ? "Parabéns por completar todas as aulas!"
-                  : `Complete mais ${faltam} aula${faltam === 1 ? "" : "s"} para fechar o módulo`}
-              </p>
-              <div className="w-full bg-black/30 rounded-full h-1.5 mt-3 overflow-hidden">
-                <div
-                  className="h-1.5 rounded-full bg-black transition-all"
-                  style={{ width: `${percentualModulo}%` }}
-                />
-              </div>
-            </div>
-          );
-        })()}
+        {aulas.length > 0 && (
+          <div
+            className="rounded-xl p-4 mb-2 text-center shadow-lg"
+            style={{ background: "linear-gradient(135deg, #C8102E 0%, #1A1A1A 100%)" }}
+          >
+            <p className="text-white font-bold text-sm">
+              🎉 Você está quase lá!
+            </p>
+            <p className="text-gray-300 text-xs mt-1">
+              Complete mais {aulas.filter((a) => a.progresso < 100).length} aulas para fechar o módulo
+            </p>
+          </div>
+        )}
       </div>
+
+      {/* Modal do vídeo de boas-vindas */}
+      {mostrarVideoBoasVindas && (
+        <div
+          className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4"
+          onClick={marcarBoasVindasComoAssistido}
+        >
+          <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-2">
+              <p className="text-white font-bold truncate pr-2">Bem-vindo(a) ao Vixe Maria</p>
+              <button
+                onClick={marcarBoasVindasComoAssistido}
+                className="text-white text-2xl leading-none shrink-0"
+                aria-label="Fechar"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="aspect-video rounded-xl overflow-hidden bg-black">
+              {ehVideoDirecto(VIDEO_BOAS_VINDAS_URL) ? (
+                <video
+                  className="w-full h-full"
+                  src={VIDEO_BOAS_VINDAS_URL}
+                  controls
+                  autoPlay
+                />
+              ) : (
+                <iframe
+                  className="w-full h-full"
+                  src={`https://www.youtube.com/embed/${extrairIdYoutube(VIDEO_BOAS_VINDAS_URL)}?autoplay=1`}
+                  title="Vídeo de boas-vindas"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal do player */}
       {aulaAberta && (
@@ -357,20 +385,17 @@ export default function Home() {
 
       {/* Menu inferior fixo */}
       <nav
-        className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-black border-t flex justify-around items-center py-3 z-10"
+        className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-black border-t flex justify-around py-4 z-10"
         style={{ borderColor: "#C8102E" }}
       >
-        <Link href="/" className="flex flex-col items-center gap-0.5 text-white">
-          <span className="text-xl leading-none">🏠</span>
-          <span className="text-[11px] font-bold leading-none">Início</span>
+        <Link href="/" className="text-sm font-bold text-white flex items-center gap-1">
+          🏠 Início
         </Link>
-        <Link href="/aulas" className="flex flex-col items-center gap-0.5 text-gray-400">
-          <span className="text-xl leading-none">🎓</span>
-          <span className="text-[11px] font-semibold leading-none">Aulas</span>
+        <Link href="/aulas" className="text-sm font-semibold text-gray-400 flex items-center gap-1">
+          🎓 Aulas
         </Link>
-        <Link href="/perfil" className="flex flex-col items-center gap-0.5 text-gray-400">
-          <span className="text-xl leading-none">👤</span>
-          <span className="text-[11px] font-semibold leading-none">Perfil</span>
+        <Link href="/perfil" className="text-sm font-semibold text-gray-400 flex items-center gap-1">
+          👤 Perfil
         </Link>
       </nav>
     </main>

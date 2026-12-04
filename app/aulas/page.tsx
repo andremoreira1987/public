@@ -183,7 +183,44 @@ export default function Aulas() {
           </div>
         )}
 
-        <h3 className="text-sm font-bold text-black mb-3">🕺 Níveis de Forró</h3>
+        <Link href="/aulas/alongamento">
+          <div className="rounded-2xl shadow-xl mb-6 overflow-hidden active:scale-[0.97] transition relative">
+            <span
+              className="absolute top-2 left-2 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
+              style={{ backgroundColor: "#2E7D32" }}
+            >
+              LIVRE
+            </span>
+            <div
+              className="h-28 flex items-center justify-center relative"
+              style={{ background: "linear-gradient(135deg, #1A8A6E 0%, #0F4A3D 60%, #1A1A1A 100%)" }}
+            >
+              <div className="bg-white/20 rounded-full p-4 backdrop-blur-sm animate-pulse">
+                <span className="text-white text-3xl">🧘</span>
+              </div>
+            </div>
+            <div className="bg-black p-4">
+              <div className="flex items-center justify-between mb-1">
+                <p className="font-bold text-white">ALONGAMENTOS ESSENCIAIS</p>
+              </div>
+              <p className="text-sm text-gray-400">
+                Exercícios diários de aquecimento e mobilidade — faça antes de treinar
+              </p>
+            </div>
+          </div>
+        </Link>
+
+        {ehVip && (
+          <div
+            className="rounded-xl p-3 mb-5 text-center shadow-lg flex items-center justify-center gap-2"
+            style={{ background: "linear-gradient(135deg, #F6B40E 0%, #FBD15B 100%)" }}
+          >
+            <span className="text-lg">⭐</span>
+            <p className="text-black font-bold text-sm">
+              Plano VIP ativo — todos os níveis liberados!
+            </p>
+          </div>
+        )}
 
         {/* Nível Iniciante - sempre desbloqueado */}
         <Link href="/aulas/iniciante">
@@ -347,11 +384,7 @@ export default function Aulas() {
           style={{ background: "linear-gradient(135deg, #C8102E 0%, #1A1A1A 100%)" }}
         >
           <p className="text-white font-bold text-sm">🎉 Você está indo bem!</p>
-          <p className="text-gray-300 text-xs mt-1">
-            {ehVip
-              ? "Continue praticando em todos os níveis!"
-              : `Complete mais ${niveis.iniciante.total - niveis.iniciante.completas} aulas ou assine o VIP para liberar todos os níveis`}
-          </p>
+          <p className="text-gray-300 text-xs mt-1">Tenha uma ótima prática.</p>
         </div>
       </div>
 
