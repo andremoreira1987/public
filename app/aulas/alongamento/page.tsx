@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { registrarTempoAssistido } from "@/lib/registrarTempoAssistido";
 
 type Alongamento = {
   id: number;
@@ -55,6 +56,8 @@ export default function Alongamento() {
   const foto = !fotoErro && usuario?.foto_perfil ? usuario.foto_perfil : "/perfil-padrao.png";
 
   const [videoAberto, setVideoAberto] = useState<Alongamento | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const intervaloRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Progresso real, vindo da tabela "progresso" (aula_id -> percentual)
   const [progressoMap, setProgressoMap] = useState<Record<number, number>>({});
@@ -66,6 +69,29 @@ export default function Alongamento() {
       router.push("/login");
     }
   }, [carregando, usuario, router]);
+
+  // Salva o tempo assistido a cada 10s enquanto o vídeo <video> estiver aberto
+  useEffect(() => {
+    const usuarioId = usuario?.id;
+    const aulaId = videoAberto?.id;
+
+    if (!aulaId || !usuarioId) return;
+
+    intervaloRef.current = setInterval(() => {
+      const tempoAtual = videoRef.current?.currentTime;
+      if (tempoAtual && tempoAtual > 0) {
+        registrarTempoAssistido(String(usuarioId), String(aulaId), Math.round(tempoAtual));
+      }
+    }, 10000);
+
+    return () => {
+      if (intervaloRef.current) clearInterval(intervaloRef.current);
+      const tempoFinal = videoRef.current?.currentTime;
+      if (tempoFinal && tempoFinal > 0) {
+        registrarTempoAssistido(String(usuarioId), String(aulaId), Math.round(tempoFinal));
+      }
+    };
+  }, [videoAberto, usuario]);
 
   useEffect(() => {
     async function buscarProgresso() {
@@ -232,6 +258,7 @@ export default function Alongamento() {
             <div className="aspect-video rounded-xl overflow-hidden bg-black mb-3">
               {ehVideoDirecto(videoAberto.video_url) ? (
                 <video
+                  ref={videoRef}
                   className="w-full h-full"
                   src={videoAberto.video_url}
                   controls

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthContext";
 import { supabase } from "@/lib/supabase";
+import { registrarTempoAssistido } from "@/lib/registrarTempoAssistido";
 
 // Extrai o ID do vídeo de qualquer formato de link do YouTube
 function extrairIdYoutube(url: string): string | null {
@@ -32,6 +33,32 @@ export default function Iniciante() {
   const [carregando, setCarregando] = useState(true);
   const [aulaAberta, setAulaAberta] = useState<Aula | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const intervaloRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Salva o tempo assistido a cada 10s enquanto o vídeo <video> estiver aberto
+  useEffect(() => {
+    const usuarioId = usuario?.id;
+    const aulaId = aulaAberta?.id;
+
+    if (!aulaId || !usuarioId) return;
+
+    intervaloRef.current = setInterval(() => {
+      const tempoAtual = videoRef.current?.currentTime;
+      if (tempoAtual && tempoAtual > 0) {
+        registrarTempoAssistido(usuarioId, aulaId, Math.round(tempoAtual));
+      }
+    }, 10000);
+
+    return () => {
+      if (intervaloRef.current) clearInterval(intervaloRef.current);
+      // Salva uma última vez ao fechar/trocar de aula
+      const tempoFinal = videoRef.current?.currentTime;
+      if (tempoFinal && tempoFinal > 0) {
+        registrarTempoAssistido(usuarioId, aulaId, Math.round(tempoFinal));
+      }
+    };
+  }, [aulaAberta, usuario]);
 
   useEffect(() => {
     if (!carregandoUsuario && !usuario) {
@@ -309,6 +336,7 @@ export default function Iniciante() {
                 />
               ) : (
                 <video
+                  ref={videoRef}
                   src={aulaAberta.video_url || ""}
                   controls
                   autoPlay
