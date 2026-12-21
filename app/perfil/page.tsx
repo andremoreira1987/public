@@ -11,6 +11,10 @@ const mock = {
   ritmos: ["Forró"],
 };
 
+// Duração média estimada por aula, em minutos (ajuste se tiver a duração real)
+const MINUTOS_POR_AULA = 8;
+const TOTAL_AULAS_CURSO = 30; // ajuste para o total real de aulas do catálogo
+
 type AulaProgresso = {
   id: number;
   titulo: string;
@@ -24,8 +28,6 @@ type Conquista = {
   icone: string;
 };
 
-// 20 conquistas. Regras calculadas em tempo real a partir de
-// totalCompletas (aulas com 100%) e streak (dias seguidos).
 const TODAS_CONQUISTAS: (Conquista & { regra: (totalCompletas: number, streak: number) => boolean })[] = [
   { codigo: "primeiro_passo", titulo: "Primeiro passo", descricao: "Complete 1 aula", icone: "🥉", regra: (t) => t >= 1 },
   { codigo: "aquecendo_3", titulo: "Aquecendo", descricao: "Complete 3 aulas", icone: "🔥", regra: (t) => t >= 3 },
@@ -58,7 +60,7 @@ export default function Perfil() {
   const [carregandoAulas, setCarregandoAulas] = useState(true);
   const [conquistasDesbloqueadas, setConquistasDesbloqueadas] = useState<Set<string>>(new Set());
   const [carregandoConquistas, setCarregandoConquistas] = useState(true);
-  // Fila de conquistas recém-desbloqueadas, pra mostrar o toast uma de cada vez
+  const [modalAberto, setModalAberto] = useState(false);
   const [filaNotificacao, setFilaNotificacao] = useState<Conquista[]>([]);
 
   useEffect(() => {
@@ -129,7 +131,6 @@ export default function Perfil() {
     buscarMinhasAulas();
   }, [usuario]);
 
-  // Busca quais conquistas já estão persistidas no Supabase para este usuário
   useEffect(() => {
     async function buscarConquistas() {
       if (!usuario) return;
@@ -152,12 +153,8 @@ export default function Perfil() {
     buscarConquistas();
   }, [usuario]);
 
-  // Sempre que o progresso mudar, verifica se alguma conquista nova foi
-  // desbloqueada e grava no Supabase (upsert evita duplicidade).
   useEffect(() => {
     async function sincronizarConquistas() {
-      // Só roda depois que já sabemos o estado real salvo no banco,
-      // pra não mostrar notificação falsa no primeiro carregamento.
       if (!usuario || carregandoAulas || carregandoConquistas) return;
 
       const totalCompletas = aulas.filter((a) => a.progresso === 100).length;
@@ -188,14 +185,12 @@ export default function Perfil() {
         return atualizado;
       });
 
-      // Enfileira as notificações de desbloqueio (mostradas uma por vez)
       setFilaNotificacao((prev) => [...prev, ...novasParaGravar]);
     }
 
     sincronizarConquistas();
   }, [usuario, aulas, carregandoAulas, carregandoConquistas, conquistasDesbloqueadas]);
 
-  // Some sozinha após alguns segundos e passa pra próxima da fila
   useEffect(() => {
     if (filaNotificacao.length === 0) return;
     const timer = setTimeout(() => {
@@ -259,6 +254,20 @@ export default function Perfil() {
     .sort((a, b) => b.id - a.id)
     .slice(0, 3);
 
+  // Progresso real: minutos assistidos somando o percentual de cada aula
+  const minutosAssistidos = aulas.reduce(
+    (soma, a) => soma + (a.progresso / 100) * MINUTOS_POR_AULA,
+    0
+  );
+  const horasAssistidas = Math.floor(minutosAssistidos / 60);
+  const minutosRestantes = Math.round(minutosAssistidos % 60);
+
+  // % de conclusão do curso completo (considerando o total de aulas do catálogo)
+  const percentualCurso = Math.min(
+    100,
+    Math.round((totalCompletas / TOTAL_AULAS_CURSO) * 100)
+  );
+
   const totalConquistas = TODAS_CONQUISTAS.length;
   const totalDesbloqueadas = conquistasDesbloqueadas.size;
   const notificacaoAtual = filaNotificacao[0] || null;
@@ -303,32 +312,31 @@ export default function Perfil() {
 
         <h1 className="text-xl font-bold mt-4">{nome}</h1>
         <p className="text-gray-400 text-sm mt-1">{email}</p>
+      </div>
 
-        <div className="flex gap-2 mt-4">
-          {plano === "vip" ? (
-            <span className="bg-gradient-to-r from-[#F6B40E] to-[#FBD15B] text-black text-xs font-bold px-3 py-1.5 rounded-full flex items-center gap-1">
-              ⭐ Plano VIP
-            </span>
-          ) : (
-            <span className="bg-zinc-700 text-xs font-semibold px-3 py-1.5 rounded-full">
-              Plano Gratuito
-            </span>
-          )}
-          {tipoPlanoLabel && (
-            <span className="bg-green-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">
-              {tipoPlanoLabel}
-            </span>
+      {/* Card do plano - estilo "plano atual + ação de migrar" */}
+      <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 mb-10 shadow-lg shadow-black/20">
+        <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Plano atual</p>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {plano === "vip" ? (
+              <span className="bg-gradient-to-r from-[#F6B40E] to-[#FBD15B] text-black text-sm font-extrabold px-3 py-1 rounded-full flex items-center gap-1">
+                ⭐ VIP {tipoPlanoLabel}
+              </span>
+            ) : (
+              <span className="text-lg font-extrabold text-white">Gratuito</span>
+            )}
+          </div>
+
+          {plano === "free" && (
+            <Link
+              href="/planos"
+              className="text-sm font-extrabold text-black bg-gradient-to-r from-[#F6B40E] to-[#FBD15B] px-4 py-2 rounded-full hover:brightness-105 active:scale-95 transition"
+            >
+              Migrar para VIP
+            </Link>
           )}
         </div>
-
-        {plano === "free" && (
-          <Link
-            href="/planos"
-            className="mt-5 text-base font-extrabold text-green-400 hover:text-green-300 hover:underline flex items-center gap-2 bg-green-500/10 border border-green-500/40 px-4 py-2 rounded-full transition-colors"
-          >
-            ⭐ Ver plano VIP
-          </Link>
-        )}
       </div>
 
       {/* Sequência de prática */}
@@ -360,7 +368,7 @@ export default function Perfil() {
         </div>
       </div>
 
-      {/* Botão Minhas Conquistas - agora navega direto para a página dedicada */}
+      {/* Botão Minhas Conquistas */}
       <Link
         href="/perfil/conquistas"
         className="w-full mb-10 flex items-center justify-between bg-gradient-to-r from-[#F6B40E]/15 to-[#C8102E]/15 border border-[#F6B40E]/30 rounded-2xl p-5 shadow-lg shadow-black/20 active:scale-[0.98] transition"
@@ -377,14 +385,14 @@ export default function Perfil() {
         <span className="text-[#F6B40E] text-lg">→</span>
       </Link>
 
-      {/* Progresso geral */}
-      <div className="mb-6">
+      {/* Progresso real: curso, aulas, tempo assistido */}
+      <div className="mb-10">
         <h2 className="text-sm font-semibold text-gray-400 mb-4 uppercase tracking-wide">
-          Progresso
+          Seu progresso no forró
         </h2>
 
         {carregandoAulas && (
-          <p className="text-sm text-gray-400">Carregando aulas...</p>
+          <p className="text-sm text-gray-400">Carregando progresso...</p>
         )}
 
         {!carregandoAulas && aulas.length === 0 && (
@@ -394,22 +402,42 @@ export default function Perfil() {
         )}
 
         {!carregandoAulas && aulas.length > 0 && (
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-md shadow-black/20 flex items-center justify-between">
-            <div>
-              <p className="text-2xl font-extrabold text-[#F6B40E]">{totalCompletas}</p>
-              <p className="text-xs text-gray-400">Aulas concluídas</p>
+          <>
+            {/* Barra de progresso do curso completo */}
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 mb-4 shadow-md shadow-black/20">
+              <div className="flex justify-between mb-2">
+                <p className="text-sm font-semibold text-gray-300">Curso completo</p>
+                <p className="text-sm font-extrabold text-[#F6B40E]">{percentualCurso}%</p>
+              </div>
+              <div className="w-full bg-zinc-800 rounded-full h-2.5">
+                <div
+                  className="h-2.5 rounded-full bg-gradient-to-r from-[#F6B40E] to-[#C8102E]"
+                  style={{ width: `${percentualCurso}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-gray-500 mt-2">
+                {totalCompletas} de {TOTAL_AULAS_CURSO} aulas concluídas
+              </p>
             </div>
-            <div className="h-10 w-px bg-zinc-800" />
-            <div>
-              <p className="text-2xl font-extrabold text-white">{emAndamento.length}</p>
-              <p className="text-xs text-gray-400">Em andamento</p>
+
+            {/* Métricas: aulas e tempo assistido */}
+            <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-md shadow-black/20 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <p className="text-2xl font-extrabold text-[#F6B40E]">{totalCompletas}</p>
+                <p className="text-[11px] text-gray-400">Concluídas</p>
+              </div>
+              <div>
+                <p className="text-2xl font-extrabold text-white">{emAndamento.length}</p>
+                <p className="text-[11px] text-gray-400">Em andamento</p>
+              </div>
+              <div>
+                <p className="text-2xl font-extrabold text-white">
+                  {horasAssistidas > 0 ? `${horasAssistidas}h` : `${minutosRestantes}min`}
+                </p>
+                <p className="text-[11px] text-gray-400">Tempo assistido</p>
+              </div>
             </div>
-            <div className="h-10 w-px bg-zinc-800" />
-            <div>
-              <p className="text-2xl font-extrabold text-white">{aulas.length}</p>
-              <p className="text-xs text-gray-400">Total iniciadas</p>
-            </div>
-          </div>
+          </>
         )}
       </div>
 
@@ -441,15 +469,6 @@ export default function Perfil() {
         </div>
       )}
 
-      {!carregandoAulas && aulas.length > 0 && (
-        <Link
-          href="/aulas"
-          className="w-full block text-center mb-8 py-3 rounded-xl border border-[#F6B40E]/40 text-[#F6B40E] font-bold hover:bg-[#F6B40E]/10 transition-colors"
-        >
-          Ver todo o progresso
-        </Link>
-      )}
-
       <div>
         <button
           onClick={handleSair}
@@ -458,6 +477,61 @@ export default function Perfil() {
           🚪 Sair da conta
         </button>
       </div>
+
+      {/* Modal "Minhas conquistas" (mantido como fallback, não é mais aberto pelo botão) */}
+      {modalAberto && (
+        <div
+          className="fixed inset-0 bg-black/80 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setModalAberto(false)}
+        >
+          <div
+            className="bg-zinc-950 border border-zinc-800 w-full max-w-md max-h-[85vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-5 border-b border-zinc-800 flex items-center justify-between shrink-0">
+              <div>
+                <h3 className="font-bold text-white text-lg flex items-center gap-2">
+                  🏆 Minhas conquistas
+                </h3>
+                <p className="text-xs text-gray-400 mt-0.5">
+                  {totalDesbloqueadas} de {totalConquistas} desbloqueadas
+                </p>
+              </div>
+              <button
+                onClick={() => setModalAberto(false)}
+                className="text-gray-400 text-2xl leading-none"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="overflow-y-auto p-5 grid grid-cols-2 gap-3">
+              {TODAS_CONQUISTAS.map((c) => {
+                const desbloqueada = conquistasDesbloqueadas.has(c.codigo);
+                return (
+                  <div
+                    key={c.codigo}
+                    className={`border rounded-2xl p-4 flex flex-col items-center text-center gap-2 transition-all ${
+                      desbloqueada
+                        ? "bg-zinc-900 border-[#F6B40E]/40 shadow-md shadow-[#F6B40E]/5"
+                        : "bg-zinc-900/40 border-zinc-800 opacity-40"
+                    }`}
+                  >
+                    <span className="text-3xl">{c.icone}</span>
+                    <p className="text-xs font-semibold text-gray-200 leading-snug">{c.titulo}</p>
+                    <p className="text-[10px] text-gray-500 leading-snug">{c.descricao}</p>
+                    {!desbloqueada && (
+                      <span className="text-[9px] text-gray-500 uppercase tracking-wide">
+                        Bloqueada
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast de conquista desbloqueada */}
       {notificacaoAtual && (
