@@ -18,6 +18,7 @@ type AulaProgresso = {
 };
 
 type Conquista = {
+  codigo: string;
   titulo: string;
   icone: string;
   desbloqueada: boolean;
@@ -30,6 +31,9 @@ export default function Perfil() {
   const [enviando, setEnviando] = useState(false);
   const [aulas, setAulas] = useState<AulaProgresso[]>([]);
   const [carregandoAulas, setCarregandoAulas] = useState(true);
+  const [conquistasDesbloqueadas, setConquistasDesbloqueadas] = useState<
+    Set<string>
+  >(new Set());
 
   useEffect(() => {
     if (usuario?.foto_perfil) setFotoPreview(usuario.foto_perfil);
@@ -99,6 +103,72 @@ export default function Perfil() {
     buscarMinhasAulas();
   }, [usuario]);
 
+  // Busca quais conquistas já estão persistidas no Supabase para este usuário
+  useEffect(() => {
+    async function buscarConquistas() {
+      if (!usuario) return;
+
+      const { data, error } = await supabase
+        .from("conquistas")
+        .select("codigo")
+        .eq("user_id", usuario.id);
+
+      if (error) {
+        console.error("Erro ao buscar conquistas:", error.message);
+        return;
+      }
+
+      setConquistasDesbloqueadas(new Set((data || []).map((c) => c.codigo)));
+    }
+
+    buscarConquistas();
+  }, [usuario]);
+
+  // Sempre que o progresso mudar, verifica se alguma conquista nova foi
+  // desbloqueada e grava no Supabase (upsert evita duplicidade).
+  useEffect(() => {
+    async function sincronizarConquistas() {
+      if (!usuario || carregandoAulas) return;
+
+      const totalCompletas = aulas.filter((a) => a.progresso === 100).length;
+      const streak = usuario?.streak ?? 0;
+
+      const regras: { codigo: string; atingida: boolean }[] = [
+        { codigo: "primeiro_passo", atingida: totalCompletas >= 1 },
+        { codigo: "chama_no_pe_10", atingida: totalCompletas >= 10 },
+        { codigo: "mestre_forro_15", atingida: totalCompletas >= 15 },
+        { codigo: "sequencia_ouro_30", atingida: streak > 30 },
+      ];
+
+      const novasParaGravar = regras.filter(
+        (r) => r.atingida && !conquistasDesbloqueadas.has(r.codigo)
+      );
+
+      if (novasParaGravar.length === 0) return;
+
+      const { error } = await supabase.from("conquistas").upsert(
+        novasParaGravar.map((r) => ({
+          user_id: usuario.id,
+          codigo: r.codigo,
+        })),
+        { onConflict: "user_id,codigo" }
+      );
+
+      if (error) {
+        console.error("Erro ao gravar conquista:", error.message);
+        return;
+      }
+
+      setConquistasDesbloqueadas((prev) => {
+        const atualizado = new Set(prev);
+        novasParaGravar.forEach((r) => atualizado.add(r.codigo));
+        return atualizado;
+      });
+    }
+
+    sincronizarConquistas();
+  }, [usuario, aulas, carregandoAulas, conquistasDesbloqueadas]);
+
   async function handleSair() {
     await supabase.auth.signOut();
     router.push("/login");
@@ -157,24 +227,28 @@ export default function Perfil() {
 
   const conquistas: Conquista[] = [
     {
+      codigo: "primeiro_passo",
       titulo: "Primeiro passo",
       icone: "🥉",
-      desbloqueada: totalCompletas >= 1,
+      desbloqueada: conquistasDesbloqueadas.has("primeiro_passo"),
     },
     {
+      codigo: "chama_no_pe_10",
       titulo: "Chama no pé (10 aulas)",
       icone: "🔥",
-      desbloqueada: totalCompletas >= 10,
+      desbloqueada: conquistasDesbloqueadas.has("chama_no_pe_10"),
     },
     {
+      codigo: "mestre_forro_15",
       titulo: "Mestre do Forró (15 aulas)",
       icone: "🏆",
-      desbloqueada: totalCompletas >= 15,
+      desbloqueada: conquistasDesbloqueadas.has("mestre_forro_15"),
     },
     {
+      codigo: "sequencia_ouro_30",
       titulo: "Sequência de ouro (+30 dias)",
       icone: "⭐",
-      desbloqueada: streak > 30,
+      desbloqueada: conquistasDesbloqueadas.has("sequencia_ouro_30"),
     },
   ];
 
@@ -281,9 +355,9 @@ export default function Perfil() {
           Conquistas
         </h2>
         <div className="grid grid-cols-2 gap-4">
-          {conquistas.map((c, i) => (
+          {conquistas.map((c) => (
             <div
-              key={i}
+              key={c.codigo}
               className={`border rounded-2xl p-5 flex flex-col items-center text-center gap-3 transition-all ${
                 c.desbloqueada
                   ? "bg-zinc-900 border-[#F6B40E]/40 shadow-lg shadow-[#F6B40E]/5"
@@ -383,7 +457,7 @@ export default function Perfil() {
           🚪 Sair da conta
         </button>
       </div>
-  
+
       {/* Menu inferior fixo */}
       <nav
         className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-black border-t flex justify-around py-3 z-10"

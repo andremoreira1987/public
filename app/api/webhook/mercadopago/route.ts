@@ -3,12 +3,11 @@ import { createHmac } from "crypto";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 
 // Valida a assinatura enviada pelo Mercado Pago no header "x-signature".
-// Garante que a notificação realmente veio do Mercado Pago e não de terceiros.
 function validarAssinatura(req: NextRequest, id: string): boolean {
   const secret = process.env.MP_WEBHOOK_SECRET;
   if (!secret) {
     console.log("⚠️ MP_WEBHOOK_SECRET não configurada — pulando validação");
-    return true; // evita travar tudo caso a env ainda não tenha sido configurada
+    return true;
   }
 
   const xSignature = req.headers.get("x-signature");
@@ -19,7 +18,6 @@ function validarAssinatura(req: NextRequest, id: string): boolean {
     return false;
   }
 
-  // Formato do header: "ts=1234567890,v1=abcdef..."
   const partes = xSignature.split(",").reduce((acc: Record<string, string>, parte) => {
     const [chave, valor] = parte.split("=");
     if (chave && valor) acc[chave.trim()] = valor.trim();
@@ -33,7 +31,6 @@ function validarAssinatura(req: NextRequest, id: string): boolean {
     return false;
   }
 
-  // Manifest conforme documentação oficial do Mercado Pago
   const manifest = `id:${id};request-id:${xRequestId};ts:${ts};`;
   const hashCalculado = createHmac("sha256", secret).update(manifest).digest("hex");
 
@@ -59,10 +56,14 @@ function calcularExpiracao(meses: number) {
 
 async function liberarVip(usuarioId: string, plano: string) {
   const meses = MESES_POR_PLANO[plano] ?? 1;
+  const agora = new Date().toISOString();
+
   await supabaseAdmin
     .from("usuarios")
     .update({
       plano: "vip",
+      tipo_plano: plano.replace("vip-", ""), // "mensal" | "semestral" | "anual"
+      plano_inicio_em: agora,
       plano_expira_em: calcularExpiracao(meses),
     })
     .eq("id", usuarioId);
@@ -71,7 +72,12 @@ async function liberarVip(usuarioId: string, plano: string) {
 async function bloquearVip(usuarioId: string) {
   await supabaseAdmin
     .from("usuarios")
-    .update({ plano: "free", plano_expira_em: null })
+    .update({
+      plano: "free",
+      tipo_plano: null,
+      plano_inicio_em: null,
+      plano_expira_em: null,
+    })
     .eq("id", usuarioId);
 }
 
@@ -81,13 +87,11 @@ export async function POST(req: NextRequest) {
     const tipo = corpo.type || corpo.topic;
     const id = corpo.data?.id || corpo.resource;
 
-    // LOG DE DEBUG — ver no painel da Vercel (Deployments > Functions > Logs)
     console.log("🔔 Webhook recebido:", JSON.stringify(corpo));
     console.log("👉 tipo:", tipo, "| id:", id);
 
     if (!tipo || !id) {
       console.log("⚠️ Notificação sem tipo/id — ignorada");
-      // Mercado Pago às vezes manda pings de teste sem dados — só confirma recebimento
       return NextResponse.json({ ok: true });
     }
 
@@ -144,7 +148,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (err: any) {
     console.error("Erro no webhook:", err.message);
-    // Sempre retorna 200 pro Mercado Pago não ficar re-tentando infinito por erro nosso
     return NextResponse.json({ ok: true });
   }
 }
