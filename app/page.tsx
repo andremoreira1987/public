@@ -191,6 +191,22 @@ export default function Home() {
           </button>
         )}
 
+        {/* Botão Motivação Diária */}
+        <Link
+          href="/motivacao"
+          className="w-full flex items-center justify-between rounded-2xl p-4 mb-5 shadow-xl active:scale-[0.97] transition border-2 border-[#F6B40E]"
+          style={{ background: "linear-gradient(135deg, #C8102E 0%, #1A1A1A 100%)" }}
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">💬</span>
+            <div className="text-left">
+              <p className="font-bold text-white text-sm">Motivação diária</p>
+              <p className="text-xs text-gray-300">Uma frase + seu desempenho até aqui</p>
+            </div>
+          </div>
+          <span className="text-[#F6B40E] text-lg">→</span>
+        </Link>
+
         {/* Card de streak */}
         <div className="flex items-center justify-between bg-black rounded-xl p-4 mb-5 shadow-lg">
           <div className="flex items-center gap-3">

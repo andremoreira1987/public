@@ -191,13 +191,8 @@ export default function Perfil() {
     sincronizarConquistas();
   }, [usuario, aulas, carregandoAulas, carregandoConquistas, conquistasDesbloqueadas]);
 
-  useEffect(() => {
-    if (filaNotificacao.length === 0) return;
-    const timer = setTimeout(() => {
-      setFilaNotificacao((prev) => prev.slice(1));
-    }, 4500);
-    return () => clearTimeout(timer);
-  }, [filaNotificacao]);
+  // Removido: o timer que fazia a notificação sumir sozinha depois de alguns segundos.
+  // Agora ela só some quando o usuário clica para conferir.
 
   async function handleSair() {
     await supabase.auth.signOut();
@@ -223,6 +218,13 @@ export default function Perfil() {
       setEnviando(false);
     };
     reader.readAsDataURL(file);
+  }
+
+  // Clique na tarja de nova conquista: leva para a aba de conquistas
+  // e remove a notificação da fila (ela "some" ao ser conferida).
+  function handleClicarNotificacao() {
+    setFilaNotificacao((prev) => prev.slice(1));
+    router.push("/perfil/conquistas");
   }
 
   if (carregando || !usuario) {
@@ -313,6 +315,23 @@ export default function Perfil() {
         <h1 className="text-xl font-bold mt-4">{nome}</h1>
         <p className="text-gray-400 text-sm mt-1">{email}</p>
       </div>
+
+      {/* Tarja de nova conquista desbloqueada - some ao clicar */}
+      {notificacaoAtual && (
+        <button
+          onClick={handleClicarNotificacao}
+          className="w-full mb-6 flex items-center gap-3 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-2xl p-4 shadow-lg shadow-emerald-900/30 active:scale-[0.98] transition"
+        >
+          <span className="text-2xl shrink-0">⭐</span>
+          <div className="text-left flex-1 min-w-0">
+            <p className="text-xs font-bold uppercase tracking-wide opacity-90">Nova conquista desbloqueada!</p>
+            <p className="text-sm font-extrabold truncate">
+              {notificacaoAtual.icone} {notificacaoAtual.titulo}
+            </p>
+          </div>
+          <span className="text-2xl shrink-0">🏆</span>
+        </button>
+      )}
 
       {/* Card do plano - estilo "plano atual + ação de migrar" */}
       <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 mb-10 shadow-lg shadow-black/20">
@@ -530,25 +549,6 @@ export default function Perfil() {
               })}
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Toast de conquista desbloqueada */}
-      {notificacaoAtual && (
-        <div className="fixed bottom-24 left-0 right-0 max-w-md mx-auto px-4 z-50 animate-[fadeIn_0.3s_ease-out]">
-          <button
-            onClick={() => setFilaNotificacao((prev) => prev.slice(1))}
-            className="w-full flex items-center gap-3 bg-gradient-to-r from-[#F6B40E] to-[#FBD15B] text-black rounded-2xl p-4 shadow-2xl shadow-black/50 border-2 border-black/10 active:scale-[0.98] transition"
-          >
-            <span className="text-3xl shrink-0">🌟</span>
-            <div className="text-left flex-1 min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wide">Conquista desbloqueada!</p>
-              <p className="text-sm font-extrabold truncate">
-                {notificacaoAtual.icone} {notificacaoAtual.titulo}
-              </p>
-            </div>
-            <span className="text-2xl shrink-0">🏆</span>
-          </button>
         </div>
       )}
 
