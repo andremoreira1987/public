@@ -11,31 +11,32 @@ type ConquistaDef = {
   titulo: string;
   descricao: string;
   icone: string;
+  regra: (totalCompletas: number, streak: number) => boolean;
 };
 
-// Lista completa das 20 conquistas do app.
-// Ajuste os códigos/regras conforme a lógica já usada em /perfil.
+// MESMA lista/regras usadas em /perfil — fonte única de verdade.
+// Se mudar aqui, mude também no artefato "perfil-gradiente-conquistas-reais".
 const TODAS_CONQUISTAS: ConquistaDef[] = [
-  { codigo: "primeiro_passo", titulo: "Primeiro Passo", descricao: "Assista sua primeira aula", icone: "🥉" },
-  { codigo: "5_aulas", titulo: "Pé no Forró", descricao: "Complete 5 aulas", icone: "👣" },
-  { codigo: "10_aulas", titulo: "Chama no Pé", descricao: "Complete 10 aulas", icone: "🔥" },
-  { codigo: "15_aulas", titulo: "Mestre do Forró", descricao: "Complete 15 aulas", icone: "🏆" },
-  { codigo: "20_aulas", titulo: "Lenda da Pista", descricao: "Complete 20 aulas", icone: "👑" },
-  { codigo: "iniciante_completo", titulo: "Base Sólida", descricao: "Finalize todas as aulas de nível Iniciante", icone: "🎯" },
-  { codigo: "intermediario_completo", titulo: "Rodando Bem", descricao: "Finalize todas as aulas de nível Intermediário", icone: "💃" },
-  { codigo: "avancado_completo", titulo: "No Talento", descricao: "Finalize todas as aulas de nível Avançado", icone: "🕺" },
-  { codigo: "alongamento_1", titulo: "Corpo Preparado", descricao: "Assista sua primeira aula de alongamento", icone: "🧘" },
-  { codigo: "alongamento_5", titulo: "Flexibilidade Total", descricao: "Complete 5 aulas de alongamento", icone: "🤸" },
-  { codigo: "streak_3", titulo: "Comecei Forte", descricao: "3 dias seguidos praticando", icone: "✨" },
-  { codigo: "streak_7", titulo: "Semana Cheia", descricao: "7 dias seguidos praticando", icone: "⭐" },
-  { codigo: "streak_15", titulo: "Disciplina de Ferro", descricao: "15 dias seguidos praticando", icone: "🥈" },
-  { codigo: "streak_30", titulo: "Sequência de Ouro", descricao: "30 dias seguidos praticando", icone: "🥇" },
-  { codigo: "streak_60", titulo: "Imparável", descricao: "60 dias seguidos praticando", icone: "💎" },
-  { codigo: "vip_assinante", titulo: "Vixe, Que Luxo!", descricao: "Torne-se assinante VIP", icone: "💛" },
-  { codigo: "foto_perfil", titulo: "Mostrando a Cara", descricao: "Adicione uma foto de perfil", icone: "📸" },
-  { codigo: "madrugador", titulo: "Madrugador do Forró", descricao: "Assista uma aula antes das 7h", icone: "🌅" },
-  { codigo: "noturno", titulo: "Coruja do Forró", descricao: "Assista uma aula depois das 22h", icone: "🌙" },
-  { codigo: "aniversario_app", titulo: "Vixe Maria de Carteirinha", descricao: "Complete 1 ano de conta no app", icone: "🎂" },
+  { codigo: "primeiro_passo", titulo: "Primeiro passo", descricao: "Complete 1 aula", icone: "🥉", regra: (t) => t >= 1 },
+  { codigo: "aquecendo_3", titulo: "Aquecendo", descricao: "Complete 3 aulas", icone: "🔥", regra: (t) => t >= 3 },
+  { codigo: "pe_na_dança_5", titulo: "Pé na dança", descricao: "Complete 5 aulas", icone: "💃", regra: (t) => t >= 5 },
+  { codigo: "chama_no_pe_10", titulo: "Chama no pé", descricao: "Complete 10 aulas", icone: "🕺", regra: (t) => t >= 10 },
+  { codigo: "ritmista_12", titulo: "Ritmista", descricao: "Complete 12 aulas", icone: "🎶", regra: (t) => t >= 12 },
+  { codigo: "mestre_forro_15", titulo: "Mestre do Forró", descricao: "Complete 15 aulas", icone: "🏆", regra: (t) => t >= 15 },
+  { codigo: "dedicado_20", titulo: "Dedicado", descricao: "Complete 20 aulas", icone: "📘", regra: (t) => t >= 20 },
+  { codigo: "evoluindo_25", titulo: "Evoluindo", descricao: "Complete 25 aulas", icone: "📈", regra: (t) => t >= 25 },
+  { codigo: "parceiro_30aulas", titulo: "Parceiro de pista", descricao: "Complete 30 aulas", icone: "🤝", regra: (t) => t >= 30 },
+  { codigo: "virtuose_40", titulo: "Virtuose", descricao: "Complete 40 aulas", icone: "🎓", regra: (t) => t >= 40 },
+  { codigo: "lenda_50", titulo: "Lenda do Forró", descricao: "Complete 50 aulas", icone: "👑", regra: (t) => t >= 50 },
+  { codigo: "comecando_bem", titulo: "Começando bem", descricao: "Pratique por 3 dias seguidos", icone: "✨", regra: (_t, s) => s >= 3 },
+  { codigo: "constante_7", titulo: "Constante", descricao: "Pratique por 7 dias seguidos", icone: "📅", regra: (_t, s) => s >= 7 },
+  { codigo: "disciplinado_14", titulo: "Disciplinado", descricao: "Pratique por 14 dias seguidos", icone: "💪", regra: (_t, s) => s >= 14 },
+  { codigo: "sequencia_ouro_30", titulo: "Sequência de ouro", descricao: "Pratique por mais de 30 dias seguidos", icone: "⭐", regra: (_t, s) => s > 30 },
+  { codigo: "imparavel_60", titulo: "Imparável", descricao: "Pratique por 60 dias seguidos", icone: "🚀", regra: (_t, s) => s >= 60 },
+  { codigo: "inabalavel_100", titulo: "Inabalável", descricao: "Pratique por 100 dias seguidos", icone: "🛡️", regra: (_t, s) => s >= 100 },
+  { codigo: "combo_duplo", titulo: "Combo duplo", descricao: "5 aulas completas + 7 dias seguidos", icone: "🎯", regra: (t, s) => t >= 5 && s >= 7 },
+  { codigo: "combo_master", titulo: "Combo master", descricao: "15 aulas completas + 14 dias seguidos", icone: "🥇", regra: (t, s) => t >= 15 && s >= 14 },
+  { codigo: "lenda_viva", titulo: "Lenda viva", descricao: "30 aulas completas + 30 dias seguidos", icone: "🏅", regra: (t, s) => t >= 30 && s > 30 },
 ];
 
 export default function ConquistasPage() {
@@ -49,25 +50,65 @@ export default function ConquistasPage() {
   }, [carregando, usuario, router]);
 
   useEffect(() => {
-    async function buscar() {
+    async function sincronizarEBuscar() {
       if (!usuario) return;
-      const { data, error } = await supabase
+
+      // 1. Busca progresso real do usuário (igual ao Perfil)
+      const { data: progressoData, error: erroProgresso } = await supabase
+        .from("progresso")
+        .select("percentual")
+        .eq("usuario_id", usuario.id);
+
+      if (erroProgresso) {
+        console.error("Erro ao buscar progresso:", erroProgresso.message);
+      }
+
+      const totalCompletas = (progressoData || []).filter((p) => p.percentual === 100).length;
+      const streak = usuario?.streak ?? 0;
+
+      // 2. Busca conquistas já gravadas
+      const { data: conquistasData, error: erroConquistas } = await supabase
         .from("conquistas")
-        .select("codigo, created_at")
+        .select("codigo, desbloqueada_em")
         .eq("user_id", usuario.id);
 
-      if (error) {
-        console.error("Erro ao buscar conquistas:", error.message);
+      if (erroConquistas) {
+        console.error("Erro ao buscar conquistas:", erroConquistas.message);
         setBuscando(false);
         return;
       }
 
       const mapa = new Map<string, string>();
-      (data || []).forEach((c) => mapa.set(c.codigo, c.created_at));
+      (conquistasData || []).forEach((c) => mapa.set(c.codigo, c.desbloqueada_em));
+
+      // 3. Calcula quais deveriam estar desbloqueadas mas ainda não foram gravadas
+      const novasParaGravar = TODAS_CONQUISTAS.filter(
+        (c) => c.regra(totalCompletas, streak) && !mapa.has(c.codigo)
+      );
+
+      if (novasParaGravar.length > 0) {
+        const agora = new Date().toISOString();
+        const { error: erroUpsert } = await supabase.from("conquistas").upsert(
+          novasParaGravar.map((c) => ({
+            user_id: usuario.id,
+            codigo: c.codigo,
+            desbloqueada_em: agora,
+          })),
+          { onConflict: "user_id,codigo" }
+        );
+
+        if (erroUpsert) {
+          console.error("Erro ao gravar conquista:", erroUpsert.message);
+        } else {
+          novasParaGravar.forEach((c) => mapa.set(c.codigo, agora));
+        }
+      }
+
       setDesbloqueadas(mapa);
       setBuscando(false);
     }
-    buscar();
+
+    sincronizarEBuscar();
   }, [usuario]);
 
   if (carregando || !usuario) {
