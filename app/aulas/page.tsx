@@ -225,7 +225,7 @@ export default function Aulas() {
 
             <div className="aspect-[16/9] relative">
               <Image
-                src="/niveis/iniciante.jpg"
+                src="/niveis/iniciante.png"
                 alt="Iniciante"
                 fill
                 className="object-cover"
