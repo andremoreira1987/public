@@ -87,10 +87,8 @@ export default function Planos() {
     setRedirecionando(true);
 
     try {
-      // IMPORTANTE: a barra final evita que a Vercel (trailingSlash: true)
-      // redirecione a chamada. Redirect em preflight OPTIONS é bloqueado
-      // pelo navegador como erro de CORS, mesmo com os headers corretos.
-      const resposta = await fetch(`${API_BASE_URL}/api/checkout/`, {
+      // Chamada absoluta para a API na Vercel (funciona dentro do APK e no navegador).
+      const resposta = await fetch(`${API_BASE_URL}/api/checkout`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -252,7 +250,7 @@ export default function Planos() {
         )}
 
         <p className="text-xs text-black/70 text-center mt-5">
-          Pagamento processado com segurança. Cancele quando quiser.
+          Você será redirecionado para concluir o pagamento
         </p>
       </div>
 
@@ -274,6 +272,17 @@ export default function Planos() {
           Perfil
         </Link>
       </nav>
+
+      {/* Overlay de carregamento enquanto gera a cobrança / aguarda confirmação */}
+      {redirecionando && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-black/90">
+          <div className="w-12 h-12 rounded-full border-4 border-gray-600 border-t-[#F6B40E] animate-spin" />
+          <p className="text-white font-bold text-base">Aguardando confirmação...</p>
+          <p className="text-gray-400 text-xs text-center px-8">
+            Estamos gerando sua cobrança. Isso pode levar alguns segundos.
+          </p>
+        </div>
+      )}
     </main>
   );
 }
