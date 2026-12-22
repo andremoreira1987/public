@@ -29,20 +29,21 @@ const PLANOS: Record<
     precoMes: 57,
     precoTotal: 57,
     descontoPct: 0,
+    selo: "Sem fidelidade",
   },
   semestral: {
     label: "Semestral",
     precoMes: 33,
     precoTotal: 198,
     descontoPct: 42, // economia vs 6x mensal (57 x 6 = 342)
-    selo: "Mais flexível",
+    selo: "Economize 42%",
   },
   anual: {
     label: "Anual",
     precoMes: 27,
     precoTotal: 324,
     descontoPct: 53, // economia vs 12x mensal (57 x 12 = 684)
-    selo: "Mais econômico",
+    selo: "🔥 Feche o ano e economize",
   },
 };
 
@@ -198,7 +199,7 @@ export default function Planos() {
           style={{ background: "linear-gradient(135deg, #C8102E 0%, #1A1A1A 100%)" }}
         >
           <span className="absolute top-3 right-3 text-[10px] font-bold bg-[#F6B40E] text-black px-2 py-1 rounded-full">
-            {selecionado.selo ?? "RECOMENDADO"}
+            {selecionado.selo}
           </span>
 
           <h3 className="text-white font-bold text-lg mb-1">⭐ Plano VIP</h3>
