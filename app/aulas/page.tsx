@@ -180,32 +180,45 @@ export default function Aulas() {
         )}
 
         {/* Alongamentos - livre */}
-        <Link href="/aulas/alongamento">
-          <div className="rounded-2xl shadow-xl mb-6 overflow-hidden active:scale-[0.97] transition relative">
-            <span
-              className="absolute top-2 left-2 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
-              style={{ backgroundColor: "#2E7D32" }}
-            >
-              LIVRE
-            </span>
-            <div
-              className="h-28 flex items-center justify-center relative"
-              style={{ background: "linear-gradient(135deg, #1A8A6E 0%, #0F4A3D 60%, #1A1A1A 100%)" }}
-            >
-              <div className="bg-white/20 rounded-full p-4 backdrop-blur-sm animate-pulse">
-                <span className="text-white text-3xl">🧘</span>
-              </div>
-            </div>
-            <div className="bg-black p-4">
-              <div className="flex items-center justify-between mb-1">
-                <p className="font-bold text-white">ALONGAMENTOS ESSENCIAIS</p>
-              </div>
-              <p className="text-sm text-gray-400">
-                Exercícios diários de aquecimento e mobilidade — faça antes de treinar
-              </p>
-            </div>
-          </div>
-        </Link>
+<Link href="/aulas/alongamento">
+  <div
+    className="rounded-2xl shadow-xl mb-6 overflow-hidden active:scale-[0.97] transition relative border-2"
+    style={{ borderColor: "#2E7D32" }}
+  >
+    <span
+      className="absolute top-2 left-2 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
+      style={{ backgroundColor: "#2E7D32" }}
+    >
+      LIVRE
+    </span>
+
+    <div className="aspect-[16/9] relative">
+      <Image
+        src="/niveis/alongamento.png"
+        alt="Alongamentos"
+        fill
+        className="object-cover"
+      />
+      <div
+        className="absolute inset-0"
+        style={{ background: "linear-gradient(270deg, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.1) 100%)" }}
+      />
+      <div className="absolute inset-0 flex flex-col items-end justify-center text-right pr-4 pl-10">
+        <div className="flex items-center gap-2 mb-1">
+          <p className="font-extrabold text-white text-lg tracking-wide">ALONGAMENTOS</p>
+          <span
+            className="w-3 h-3 rounded-full inline-block"
+            style={{ backgroundColor: "#2E7D32" }}
+          />
+        </div>
+        <p className="text-gray-200 text-xs max-w-[160px]">
+          Aquecimento e mobilidade — faça antes de treinar
+        </p>
+      </div>
+    </div>
+  </div>
+</Link>
+
 
         {/* ===== NÍVEL INICIANTE — verde, texto à direita ===== */}
         <Link href="/aulas/iniciante">
