@@ -46,7 +46,7 @@ export default function Iniciante() {
     intervaloRef.current = setInterval(() => {
       const tempoAtual = videoRef.current?.currentTime;
       if (tempoAtual && tempoAtual > 0) {
-        registrarTempoAssistido(usuarioId, aulaId, Math.round(tempoAtual));
+        registrarTempoAssistido(usuarioId, String(aulaId), Math.round(tempoAtual));
       }
     }, 10000);
 
@@ -55,7 +55,7 @@ export default function Iniciante() {
       // Salva uma última vez ao fechar/trocar de aula
       const tempoFinal = videoRef.current?.currentTime;
       if (tempoFinal && tempoFinal > 0) {
-        registrarTempoAssistido(usuarioId, aulaId, Math.round(tempoFinal));
+        registrarTempoAssistido(usuarioId, String(aulaId), Math.round(tempoFinal));
       }
     };
   }, [aulaAberta, usuario]);
