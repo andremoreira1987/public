@@ -19,6 +19,9 @@ type Aula = {
 // 👉 Troque pela URL real do vídeo de boas-vindas (YouTube ou link direto .mp4)
 const VIDEO_BOAS_VINDAS_URL = "SEU_VIDEO_AQUI";
 
+// 👉 Troque pela URL real da playlist de Forró no Spotify
+const PLAYLIST_SPOTIFY_URL = "https://open.spotify.com/playlist/6kuIZtUPvkHohmC8Z6t1Df?si=rGKbF2xbQ0yhbaazBdAs0g&utm_source=whatsapp&pi=2DmDcUIeRgmEf";
+
 // Extrai o ID do vídeo a partir de qualquer formato de link do YouTube
 function extrairIdYoutube(url: string | null): string | null {
   if (!url) return null;
@@ -191,22 +194,6 @@ export default function Home() {
           </button>
         )}
 
-        {/* Botão Motivação Diária */}
-        <Link
-          href="/motivacao"
-          className="w-full flex items-center justify-between rounded-2xl p-4 mb-5 shadow-xl active:scale-[0.97] transition border-2 border-[#F6B40E]"
-          style={{ background: "linear-gradient(135deg, #C8102E 0%, #1A1A1A 100%)" }}
-        >
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">💬</span>
-            <div className="text-left">
-              <p className="font-bold text-white text-sm">Motivação diária</p>
-              <p className="text-xs text-gray-300">Uma frase + seu desempenho até aqui</p>
-            </div>
-          </div>
-          <span className="text-[#F6B40E] text-lg">→</span>
-        </Link>
-
         {/* Card de streak */}
         <div className="flex items-center justify-between bg-black rounded-xl p-4 mb-5 shadow-lg">
           <div className="flex items-center gap-3">
@@ -217,6 +204,32 @@ export default function Home() {
             </div>
           </div>
           <span className="text-xs text-gray-500">Continue assim</span>
+        </div>
+
+        {/* Ações rápidas: Motivação + Playlist lado a lado */}
+        <h3 className="text-sm font-bold text-black mb-2">Ações rápidas</h3>
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <Link
+            href="/motivacao"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl p-4 shadow-xl active:scale-[0.97] transition border-2 border-[#F6B40E] text-center"
+            style={{ background: "linear-gradient(135deg, #C8102E 0%, #1A1A1A 100%)" }}
+          >
+            <span className="text-2xl">💬</span>
+            <p className="font-bold text-white text-xs leading-tight">Motivação diária</p>
+            <p className="text-[10px] text-gray-300 leading-tight">Frase + desempenho</p>
+          </Link>
+
+          <a
+            href={PLAYLIST_SPOTIFY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl p-4 shadow-xl active:scale-[0.97] transition border-2 border-[#1DB954] text-center"
+            style={{ background: "linear-gradient(135deg, #1A1A1A 0%, #0D3B23 100%)" }}
+          >
+            <span className="text-2xl">🎵</span>
+            <p className="font-bold text-white text-xs leading-tight">Playlist da aula</p>
+            <p className="text-[10px] text-gray-300 leading-tight">Abrir no Spotify</p>
+          </a>
         </div>
 
         {/* Ritmos disponíveis */}

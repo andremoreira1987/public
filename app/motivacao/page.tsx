@@ -9,7 +9,6 @@ import { supabase } from "@/lib/supabase";
 const TOTAL_AULAS_CURSO = 30;
 const TOTAL_CONQUISTAS = 20;
 
-// Banco de frases motivacionais — uma é sorteada a cada abertura/clique
 const FRASES_MOTIVACIONAIS: string[] = [
   "Você não precisa dançar perfeitamente hoje. Precisa apenas dançar um pouco melhor do que ontem.",
   "O talento pode abrir uma porta, mas é a constância que permite atravessá-la.",
@@ -82,7 +81,7 @@ export default function MotivacaoDiaria() {
     }
   }, [carregando, usuario, router]);
 
-  // Sorteia a frase assim que a página abre
+  // Sorteia UMA frase por visita (sem opção de trocar)
   useEffect(() => {
     setFraseAtual(sortearFrase());
   }, []);
@@ -110,6 +109,30 @@ export default function MotivacaoDiaria() {
 
     buscarDados();
   }, [usuario]);
+
+  function compartilharWhatsApp() {
+    const texto = `"${fraseAtual}"\n\n💃 Vixe Maria - Escola de Dança`;
+    const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+    window.open(url, "_blank");
+  }
+
+  async function compartilharInstagram() {
+    const texto = `"${fraseAtual}"\n\n💃 Vixe Maria - Escola de Dança`;
+
+    // Instagram não tem API de compartilhamento de texto direto.
+    // Usamos o menu nativo de compartilhamento do aparelho (inclui Instagram).
+    if (navigator.share) {
+      try {
+        await navigator.share({ text: texto });
+      } catch {
+        // Usuário cancelou o compartilhamento, não faz nada
+      }
+    } else {
+      // Fallback: copia a frase para a área de transferência
+      await navigator.clipboard.writeText(texto);
+      alert("Frase copiada! Cole no Instagram Stories ou onde preferir.");
+    }
+  }
 
   if (carregando || !usuario) {
     return (
@@ -152,13 +175,24 @@ export default function MotivacaoDiaria() {
           <p className="text-white font-semibold text-base leading-relaxed italic mb-5">
             “{fraseAtual}”
           </p>
-          <button
-            onClick={() => setFraseAtual(sortearFrase())}
-            className="text-sm font-bold text-black px-5 py-2 rounded-full active:scale-95 transition"
-            style={{ background: "#F6B40E" }}
-          >
-            🔀 Ver outra frase
-          </button>
+
+          {/* Botões de compartilhamento */}
+          <div className="flex items-center justify-center gap-3">
+            <button
+              onClick={compartilharWhatsApp}
+              className="flex items-center gap-2 text-sm font-bold text-white px-4 py-2 rounded-full active:scale-95 transition"
+              style={{ background: "#25D366" }}
+            >
+              📲 WhatsApp
+            </button>
+            <button
+              onClick={compartilharInstagram}
+              className="flex items-center gap-2 text-sm font-bold text-white px-4 py-2 rounded-full active:scale-95 transition"
+              style={{ background: "linear-gradient(135deg, #F58529, #DD2A7B, #8134AF, #515BD4)" }}
+            >
+              📸 Instagram
+            </button>
+          </div>
         </div>
 
         {/* Índice de desempenho */}
