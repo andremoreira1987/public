@@ -32,9 +32,7 @@ export default function Aulas() {
     async function buscarNiveis() {
       if (!usuario?.id) return;
 
-      // As 3 buscas de nível não dependem uma da outra — rodam em paralelo
-      // em vez de esperar cada "await" em sequência (isso cortava o tempo
-      // de carregamento pela metade/terço).
+      // As 3 buscas de nível não dependem uma da outra — rodam em paralelo.
       const [
         { data: aulasIniciante },
         { data: aulasIntermediario },
@@ -176,37 +174,23 @@ export default function Aulas() {
 
         {/* Alongamentos - livre */}
         <Link href="/aulas/alongamento">
-          <div
-            className="rounded-2xl shadow-xl mb-6 overflow-hidden active:scale-[0.97] transition relative border-2"
-            style={{ borderColor: "#2E7D32" }}
-          >
+          <div className="rounded-2xl shadow-xl mb-4 overflow-hidden active:scale-[0.97] transition relative">
             <span
-              className="absolute top-2 left-2 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
+              className="absolute top-3 left-3 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
               style={{ backgroundColor: "#2E7D32" }}
             >
               LIVRE
             </span>
-
-            <div className="aspect-[16/9] relative">
-              <Image
-                src="/niveis/alongamento.png"
-                alt="Alongamentos"
-                fill
-                className="object-cover"
-              />
-              <div
-                className="absolute inset-0"
-                style={{ background: "linear-gradient(270deg, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.1) 100%)" }}
-              />
-              <div className="absolute inset-0 flex flex-col items-end justify-center text-right pr-4 pl-10">
-                <div className="flex items-center gap-2 mb-1">
-                  <p className="font-extrabold text-white text-lg tracking-wide">ALONGAMENTOS</p>
-                  <span
-                    className="w-3 h-3 rounded-full inline-block"
-                    style={{ backgroundColor: "#2E7D32" }}
-                  />
-                </div>
-                <p className="text-gray-200 text-xs max-w-[160px]">
+            <div
+              className="flex items-center gap-4 p-4"
+              style={{ background: "linear-gradient(135deg, #1A8A6E 0%, #0F4A3D 100%)" }}
+            >
+              <div className="bg-white/15 rounded-full w-14 h-14 flex items-center justify-center shrink-0">
+                <span className="text-2xl">🧘</span>
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-white">Alongamentos essenciais</p>
+                <p className="text-xs text-gray-200 mt-0.5">
                   Aquecimento e mobilidade — faça antes de treinar
                 </p>
               </div>
@@ -214,93 +198,72 @@ export default function Aulas() {
           </div>
         </Link>
 
-        {/* ===== NÍVEL INICIANTE — verde, texto à direita ===== */}
+        {/* ===== NÍVEL INICIANTE ===== */}
         <Link href="/aulas/iniciante">
           <div
             className="rounded-2xl shadow-xl mb-4 overflow-hidden active:scale-[0.97] transition relative border-2"
             style={{ borderColor: "#22C55E" }}
           >
-            <span
-              className="absolute top-2 left-2 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
-              style={{ backgroundColor: "#22C55E" }}
-            >
-              EM ANDAMENTO
-            </span>
-            <span className="absolute top-2 right-2 z-10 text-xs font-bold text-white bg-black/50 px-2 py-1 rounded-full">
-              {niveis.iniciante.completas}/{niveis.iniciante.total} aulas
-            </span>
-
-            <div className="aspect-[16/9] relative">
-              <Image
-                src="/niveis/iniciante.png"
-                alt="Iniciante"
-                fill
-                className="object-cover"
-              />
-              <div
-                className="absolute inset-0"
-                style={{ background: "linear-gradient(270deg, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.1) 100%)" }}
-              />
-              <div className="absolute inset-0 flex flex-col items-end justify-center text-right pr-4 pl-10">
-                <div className="flex items-center gap-2 mb-1">
-                  <p className="font-extrabold text-white text-lg tracking-wide">INICIANTE</p>
+            <div className="bg-black p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
                   <span
                     className="w-3 h-3 rounded-full inline-block"
                     style={{ backgroundColor: "#22C55E" }}
                   />
+                  <p className="font-extrabold text-white text-lg tracking-wide">INICIANTE</p>
                 </div>
-                <p className="text-gray-200 text-xs mb-2">Passos básicos e fundamentos</p>
-                <div className="flex items-center gap-2 w-[180px]">
-                  <span className="text-xs font-bold text-white">{niveis.iniciante.progresso}%</span>
-                  <div className="flex-1 bg-black/40 rounded-full h-1.5 overflow-hidden">
-                    <div
-                      className="h-1.5 rounded-full transition-all"
-                      style={{ width: `${niveis.iniciante.progresso}%`, background: "#22C55E" }}
-                    />
-                  </div>
-                </div>
+                <span
+                  className="text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
+                  style={{ backgroundColor: "#22C55E" }}
+                >
+                  EM ANDAMENTO
+                </span>
+              </div>
+              <p className="text-gray-400 text-xs mb-3">Passos básicos e fundamentos</p>
+
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-bold text-white">{niveis.iniciante.progresso}%</span>
+                <span className="text-xs font-semibold text-gray-400">
+                  {niveis.iniciante.completas}/{niveis.iniciante.total} aulas
+                </span>
+              </div>
+              <div className="w-full bg-gray-700 rounded-full h-1.5 overflow-hidden">
+                <div
+                  className="h-1.5 rounded-full transition-all"
+                  style={{ width: `${niveis.iniciante.progresso}%`, background: "#22C55E" }}
+                />
               </div>
             </div>
           </div>
         </Link>
 
-        {/* ===== NÍVEL INTERMEDIÁRIO — dourado, texto à direita ===== */}
+        {/* ===== NÍVEL INTERMEDIÁRIO ===== */}
         {ehVip ? (
           <Link href="/aulas/intermediario">
             <div
               className="rounded-2xl shadow-xl mb-4 overflow-hidden active:scale-[0.97] transition relative border-2"
               style={{ borderColor: "#F6B40E" }}
             >
-              <span
-                className="absolute top-2 left-2 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
-                style={{ backgroundColor: "#F6B40E", color: "#1A1A1A" }}
-              >
-                VIP LIBERADO
-              </span>
-              <span className="absolute top-2 right-2 z-10 text-xs font-bold text-white bg-black/50 px-2 py-1 rounded-full">
-                {niveis.intermediario.total} aulas
-              </span>
-              <div className="aspect-[16/9] relative">
-                <Image
-                  src="/niveis/intermediario.png"
-                  alt="Intermediário"
-                  fill
-                  className="object-cover"
-                />
-                <div
-                  className="absolute inset-0"
-                  style={{ background: "linear-gradient(270deg, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.1) 100%)" }}
-                />
-                <div className="absolute inset-0 flex flex-col items-end justify-center text-right pr-4 pl-10">
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-extrabold text-white text-lg tracking-wide">INTERMEDIÁRIO</p>
+              <div className="bg-black p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
                     <span
                       className="w-3 h-3 rounded-full inline-block"
                       style={{ backgroundColor: "#F6B40E" }}
                     />
+                    <p className="font-extrabold text-white text-lg tracking-wide">INTERMEDIÁRIO</p>
                   </div>
-                  <p className="text-gray-200 text-xs">Liberado pelo seu plano VIP</p>
+                  <span
+                    className="text-[10px] font-bold px-2 py-1 rounded-full tracking-wide"
+                    style={{ backgroundColor: "#F6B40E", color: "#1A1A1A" }}
+                  >
+                    VIP LIBERADO
+                  </span>
                 </div>
+                <p className="text-gray-400 text-xs">
+                  Liberado pelo seu plano VIP — {niveis.intermediario.total} aulas
+                </p>
               </div>
             </div>
           </Link>
@@ -309,79 +272,55 @@ export default function Aulas() {
             className="rounded-2xl shadow-xl mb-4 overflow-hidden relative border-2"
             style={{ borderColor: "#F6B40E" }}
           >
-            <span
-              className="absolute top-2 left-2 z-10 text-[10px] font-bold px-2 py-1 rounded-full tracking-wide"
-              style={{ backgroundColor: "#F6B40E", color: "#1A1A1A" }}
-            >
-              VIP
-            </span>
-            <span className="absolute top-2 right-2 z-10 text-2xl">🔒</span>
-            <div className="aspect-[16/9] relative">
-              <Image
-                src="/niveis/intermediario.png"
-                alt="Intermediário"
-                fill
-                className="object-cover grayscale"
-              />
-              <div className="absolute inset-0 bg-black/75" />
-              <div className="absolute inset-0 flex flex-col items-end justify-center text-right pr-4 pl-10">
-                <div className="flex items-center gap-2 mb-1">
-                  <p className="font-extrabold text-white text-lg tracking-wide">INTERMEDIÁRIO</p>
+            <div className="bg-black p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
                   <span
                     className="w-3 h-3 rounded-full inline-block"
                     style={{ backgroundColor: "#F6B40E" }}
                   />
+                  <p className="font-extrabold text-white text-lg tracking-wide">INTERMEDIÁRIO</p>
                 </div>
-                <p className="text-gray-300 text-xs mb-3">Disponível apenas para assinantes VIP</p>
-                <Link
-                  href="/planos"
-                  className="inline-block text-center text-xs font-bold text-black py-2 px-4 rounded-lg w-fit"
-                  style={{ background: "#F6B40E" }}
-                >
-                  Assinar VIP
-                </Link>
+                <span className="text-xl">🔒</span>
               </div>
+              <p className="text-gray-400 text-xs mb-3">Disponível apenas para assinantes VIP</p>
+              <Link
+                href="/planos"
+                className="inline-block text-center text-xs font-bold text-black py-2 px-4 rounded-lg"
+                style={{ background: "#F6B40E" }}
+              >
+                Assinar VIP
+              </Link>
             </div>
           </div>
         )}
 
-        {/* ===== NÍVEL AVANÇADO — vermelho, texto à direita ===== */}
+        {/* ===== NÍVEL AVANÇADO ===== */}
         {ehVip ? (
           <Link href="/aulas/avancado">
             <div
               className="rounded-2xl shadow-xl mb-5 overflow-hidden active:scale-[0.97] transition relative border-2"
               style={{ borderColor: "#DC2626" }}
             >
-              <span
-                className="absolute top-2 left-2 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
-                style={{ backgroundColor: "#DC2626" }}
-              >
-                VIP LIBERADO
-              </span>
-              <span className="absolute top-2 right-2 z-10 text-xs font-bold text-white bg-black/50 px-2 py-1 rounded-full">
-                {niveis.avancado.total} aulas
-              </span>
-              <div className="aspect-[16/9] relative">
-                <Image
-                  src="/niveis/avancado.png"
-                  alt="Avançado"
-                  fill
-                  className="object-cover"
-                />
-                <div
-                  className="absolute inset-0"
-                  style={{ background: "linear-gradient(270deg, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.1) 100%)" }}
-                />
-                <div className="absolute inset-0 flex flex-col items-end justify-center text-right pr-4 pl-10">
-                  <div className="flex items-center gap-2 mb-1">
-                    <p className="font-extrabold text-white text-lg tracking-wide">AVANÇADO</p>
+              <div className="bg-black p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2">
                     <span
                       className="w-3 h-3 rounded-full inline-block"
                       style={{ backgroundColor: "#DC2626" }}
                     />
+                    <p className="font-extrabold text-white text-lg tracking-wide">AVANÇADO</p>
                   </div>
-                  <p className="text-gray-200 text-xs">Liberado pelo seu plano VIP</p>
+                  <span
+                    className="text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
+                    style={{ backgroundColor: "#DC2626" }}
+                  >
+                    VIP LIBERADO
+                  </span>
                 </div>
+                <p className="text-gray-400 text-xs">
+                  Liberado pelo seu plano VIP — {niveis.avancado.total} aulas
+                </p>
               </div>
             </div>
           </Link>
@@ -390,38 +329,25 @@ export default function Aulas() {
             className="rounded-2xl shadow-xl mb-5 overflow-hidden relative border-2"
             style={{ borderColor: "#DC2626" }}
           >
-            <span
-              className="absolute top-2 left-2 z-10 text-[10px] font-bold text-white px-2 py-1 rounded-full tracking-wide"
-              style={{ backgroundColor: "#DC2626" }}
-            >
-              VIP
-            </span>
-            <span className="absolute top-2 right-2 z-10 text-2xl">🔒</span>
-            <div className="aspect-[16/9] relative">
-              <Image
-                src="/niveis/avancado.png"
-                alt="Avançado"
-                fill
-                className="object-cover grayscale"
-              />
-              <div className="absolute inset-0 bg-black/75" />
-              <div className="absolute inset-0 flex flex-col items-end justify-center text-right pr-4 pl-10">
-                <div className="flex items-center gap-2 mb-1">
-                  <p className="font-extrabold text-white text-lg tracking-wide">AVANÇADO</p>
+            <div className="bg-black p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
                   <span
                     className="w-3 h-3 rounded-full inline-block"
                     style={{ backgroundColor: "#DC2626" }}
                   />
+                  <p className="font-extrabold text-white text-lg tracking-wide">AVANÇADO</p>
                 </div>
-                <p className="text-gray-300 text-xs mb-3">Disponível apenas para assinantes VIP</p>
-                <Link
-                  href="/planos"
-                  className="inline-block text-center text-xs font-bold text-black py-2 px-4 rounded-lg w-fit"
-                  style={{ background: "#F6B40E" }}
-                >
-                  Assinar VIP
-                </Link>
+                <span className="text-xl">🔒</span>
               </div>
+              <p className="text-gray-400 text-xs mb-3">Disponível apenas para assinantes VIP</p>
+              <Link
+                href="/planos"
+                className="inline-block text-center text-xs font-bold text-black py-2 px-4 rounded-lg"
+                style={{ background: "#F6B40E" }}
+              >
+                Assinar VIP
+              </Link>
             </div>
           </div>
         )}
